@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MasterSheetController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -19,7 +20,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/users/{user}', [UserController::class, 'destroy'])
             ->name('users.destroy');
     });
+
+    // Master Sheet Management
+    Route::resource('master-sheets', MasterSheetController::class);
 });
 
-require __DIR__.'/settings.php';
-
+require __DIR__ . '/settings.php';
