@@ -14,7 +14,7 @@ class UserController extends Controller
     public function index(): Response
     {
         abort_unless(
-            auth()->user()->hasRole('Super Admin'),
+            auth()->user()->hasAnyRole(['Super Admin', 'Developer']),
             403
         );
 
@@ -25,6 +25,7 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'users' => $users,
+            'canManage' => auth()->user()->hasRole('Super Admin'),
         ]);
     }
 

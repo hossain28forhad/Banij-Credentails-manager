@@ -19,12 +19,37 @@ class MasterSheetController extends Controller
         );
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $masterSheets = MasterSheet::latest()->get();
+        $query = MasterSheet::query();
+
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('df_id', 'like', "%{$search}%")
+                    ->orWhere('client_name', 'like', "%{$search}%")
+                    ->orWhere('brand_name', 'like', "%{$search}%")
+                    ->orWhere('client_email', 'like', "%{$search}%")
+                    ->orWhere('client_phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Status Filter
+        if ($request->filled('status') && in_array($request->status, ['active', 'inactive'])) {
+            $query->where('status', $request->status);
+        }
+
+        // Pagination
+        $masterSheets = $query
+            ->latest()
+            ->paginate($request->input('per_page', 10))
+            ->withQueryString();
 
         return Inertia::render('master-sheets/index', [
             'masterSheets' => $masterSheets,
+            'filters' => $request->only(['search', 'status', 'per_page']),
             'canManage' => auth()->user()->hasAnyRole([
                 'Super Admin',
                 'Developer',
