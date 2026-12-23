@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Download } from 'lucide-react';
 
 interface MasterSheet {
     id: number;
@@ -66,7 +67,9 @@ export default function ShowMasterSheet({
                 </div>
 
                 <div className="rounded-xl border border-sidebar-border/70 p-6">
+
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+
                         <div>
                             <h2 className="text-lg font-semibold">
                                 {masterSheet.brand_name}
@@ -77,14 +80,24 @@ export default function ShowMasterSheet({
                         </div>
 
                         <span
-                            className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                masterSheet.status === 'active'
+                            className={`rounded-full px-3 py-1 text-xs font-medium ${masterSheet.status === 'active'
                                     ? 'bg-green-500/10 text-green-600'
                                     : 'bg-red-500/10 text-red-500'
-                            }`}
+                                }`}
                         >
                             {masterSheet.status === 'active' ? 'Active' : 'Inactive'}
                         </span>
+                        <div className="flex items-center justify-start gap-2">
+                            {/* Existing Active Status */}
+
+                            <a
+                                href={`/master-sheets/${masterSheet.id}/download`}
+                                className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                                Download
+                            </a>
+                        </div>
                     </div>
 
                     <div className="grid gap-6 sm:grid-cols-2">

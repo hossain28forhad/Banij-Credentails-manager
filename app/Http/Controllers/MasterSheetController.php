@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
+use App\Exports\MasterSheetExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Imports\MasterSheetImport;
+
 
 class MasterSheetController extends Controller
 {
@@ -140,5 +145,82 @@ class MasterSheetController extends Controller
         return redirect()
             ->route('master-sheets.index')
             ->with('success', 'Master Sheet moved to trash.');
+    }
+
+
+    public function exportExcel(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
+
+        return Excel::download(
+            new MasterSheetExport($search, $status),
+            'master-sheets.xlsx'
+        );
+    }
+
+    // Export PDF
+    public function exportPdf(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
+
+        $masterSheets = MasterSheet::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('df_id', 'like', "%{$search}%")
+                        ->orWhere('client_name', 'like', "%{$search}%")
+                        ->orWhere('brand_name', 'like', "%{$search}%")
+                        ->orWhere('client_email', 'like', "%{$search}%")
+                        ->orWhere('client_phone', 'like', "%{$search}%");
+                });
+            })
+            ->when(
+                in_array($status, ['active', 'inactive'], true),
+                fn($query) => $query->where('status', $status)
+            )
+            ->latest()
+            ->get();
+
+        $pdf = Pdf::loadView('exports.master-sheets', [
+            'masterSheets' => $masterSheets,
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('master-sheets.pdf');
+    }
+
+    // Import Excel
+    public function importExcel(Request $request): RedirectResponse
+    {
+        $this->authorizeManage();
+
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'mimes:xlsx,xls,csv',
+                'max:10240',
+            ],
+        ]);
+
+        Excel::import(
+            new MasterSheetImport(),
+            $request->file('file')
+        );
+
+        return redirect()
+            ->route('master-sheets.index')
+            ->with('success', 'Excel file imported successfully. Duplicate DF IDs were skipped.');
+    }
+
+    public function downloadPdf(MasterSheet $masterSheet)
+    {
+        $pdf = Pdf::loadView('exports.master-sheet-single', [
+            'masterSheet' => $masterSheet,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'master-sheet-' . $masterSheet->df_id . '.pdf'
+        );
     }
 }

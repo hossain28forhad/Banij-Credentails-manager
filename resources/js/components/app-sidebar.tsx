@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, FileSpreadsheet, Users } from 'lucide-react';
+import { BookOpen, FolderGit2, LayoutGrid, FileSpreadsheet, Users, Currency } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -32,6 +32,11 @@ const mainNavItems: NavItem[] = [
         href: '/master-sheets',
         icon: FileSpreadsheet,
     },
+    {
+        title: 'Registration & Payment',
+        href: '/registration-payments',
+        icon: Currency,
+    }
 ];
 
 const footerNavItems: NavItem[] = [

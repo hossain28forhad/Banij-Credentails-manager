@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MasterSheetController;
+use App\Http\Controllers\RegistrationPaymentController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -25,7 +26,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Master Sheet Management
+    Route::get('/master-sheets/export/excel', [MasterSheetController::class, 'exportExcel'])
+        ->name('master-sheets.export.excel');
+
+    Route::get('/master-sheets/export/pdf', [MasterSheetController::class, 'exportPdf'])
+        ->name('master-sheets.export.pdf');
+
+    // Import Excel
+    Route::post('/master-sheets/import', [MasterSheetController::class, 'importExcel'])
+        ->name('master-sheets.import');
+
+    // Download PDF for a specific Master Sheet
+    Route::get(
+        '/master-sheets/{master_sheet}/download',
+        [MasterSheetController::class, 'downloadPdf']
+    )->name('master-sheets.download');
+
     Route::resource('master-sheets', MasterSheetController::class);
+
+    // Master Sheet Management
+    Route::resource('master-sheets', MasterSheetController::class);
+
+    // Registration Payment Management
+    Route::resource(
+        'registration-payments',
+        RegistrationPaymentController::class
+    );
 });
 
 require __DIR__ . '/settings.php';

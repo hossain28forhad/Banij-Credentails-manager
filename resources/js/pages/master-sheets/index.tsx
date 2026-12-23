@@ -1,6 +1,7 @@
-
+import { Upload } from 'lucide-react';
 import { Head, Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
+
 
 interface MasterSheet {
     id: number;
@@ -41,6 +42,22 @@ interface MasterSheetsProps {
     };
 }
 
+// Utility function to generate export URLs with optional query parameters
+const getExportUrl = (
+    type: 'excel' | 'pdf',
+    search?: string,
+    status?: string,
+) => {
+    const params = new URLSearchParams();
+
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+
+    const query = params.toString();
+
+    return `/master-sheets/export/${type}${query ? `?${query}` : ''}`;
+};
+
 export default function MasterSheets({
     masterSheets,
     canManage,
@@ -78,6 +95,22 @@ export default function MasterSheets({
         });
     };
 
+    const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        router.post('/master-sheets/import', formData, {
+            forceFormData: true,
+            onSuccess: () => {
+                event.target.value = '';
+            },
+        });
+    };
+
     return (
         <>
             <Head title="Master Sheet" />
@@ -93,6 +126,36 @@ export default function MasterSheets({
                         <p className="mt-1 text-sm text-muted-foreground">
                             Manage and view all client and brand information.
                         </p>
+
+                    </div>
+
+                    <div className="flex gap-2">
+                        {canManage && (
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                                <Upload className="h-4 w-4" />
+                                Import Excel
+
+                                <input
+                                    type="file"
+                                    accept=".xlsx,.xls,.csv"
+                                    className="hidden"
+                                    onChange={handleImport}
+                                />
+                            </label>
+                        )}
+                        <a
+                            href={getExportUrl('excel', search, status)}
+                            className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+                        >
+                            Export Excel
+                        </a>
+
+                        <a
+                            href={getExportUrl('pdf', search, status)}
+                            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                        >
+                            Export PDF
+                        </a>
                     </div>
 
                     {canManage && (
@@ -214,11 +277,10 @@ export default function MasterSheets({
 
                                         <td className="px-5 py-4">
                                             <span
-                                                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                                    sheet.status === 'active'
-                                                        ? 'bg-green-500/10 text-green-600'
-                                                        : 'bg-red-500/10 text-red-500'
-                                                }`}
+                                                className={`rounded-full px-3 py-1 text-xs font-medium ${sheet.status === 'active'
+                                                    ? 'bg-green-500/10 text-green-600'
+                                                    : 'bg-red-500/10 text-red-500'
+                                                    }`}
                                             >
                                                 {sheet.status === 'active' ? 'Active' : 'Inactive'}
                                             </span>
@@ -284,13 +346,12 @@ export default function MasterSheets({
                                     href={link.url ?? '#'}
                                     preserveState
                                     preserveScroll
-                                    className={`rounded-lg border px-3 py-2 text-sm ${
-                                        link.active
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : link.url
-                                                ? 'hover:bg-muted'
-                                                : 'cursor-not-allowed opacity-40'
-                                    }`}
+                                    className={`rounded-lg border px-3 py-2 text-sm ${link.active
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : link.url
+                                            ? 'hover:bg-muted'
+                                            : 'cursor-not-allowed opacity-40'
+                                        }`}
                                     onClick={(e) => {
                                         if (!link.url) {
                                             e.preventDefault();
