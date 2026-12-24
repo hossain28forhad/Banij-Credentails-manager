@@ -12,6 +12,7 @@ use App\Exports\MasterSheetExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Imports\MasterSheetImport;
+use App\Services\ActivityLogger;
 
 
 class MasterSheetController extends Controller
@@ -83,7 +84,13 @@ class MasterSheetController extends Controller
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
 
-        MasterSheet::create($validated);
+        $masterSheet = MasterSheet::create($validated);
+
+        ActivityLogger::log(
+            'Master Sheet',
+            'created',
+            "Master Sheet created: {$masterSheet->df_id} - {$masterSheet->brand_name}"
+        );
 
         return redirect()
             ->route('master-sheets.index')
@@ -129,7 +136,11 @@ class MasterSheetController extends Controller
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
 
-        $masterSheet->update($validated);
+        ActivityLogger::log(
+            'Master Sheet',
+            'updated',
+            "Master Sheet updated: {$masterSheet->df_id} - {$masterSheet->brand_name}"
+        );
 
         return redirect()
             ->route('master-sheets.show', $masterSheet)
@@ -142,6 +153,12 @@ class MasterSheetController extends Controller
 
         $masterSheet->delete();
 
+        ActivityLogger::log(
+            'Master Sheet',
+            'deleted',
+            "Master Sheet moved to trash: {$masterSheet->df_id}"
+        );
+
         return redirect()
             ->route('master-sheets.index')
             ->with('success', 'Master Sheet moved to trash.');
@@ -153,6 +170,11 @@ class MasterSheetController extends Controller
         $search = $request->input('search');
         $status = $request->input('status');
 
+        ActivityLogger::log(
+            'Master Sheet',
+            'excel_exported',
+            'Master Sheet Excel file exported.'
+        );
         return Excel::download(
             new MasterSheetExport($search, $status),
             'master-sheets.xlsx'
@@ -182,6 +204,12 @@ class MasterSheetController extends Controller
             ->latest()
             ->get();
 
+        ActivityLogger::log(
+            'Master Sheet',
+            'pdf_exported',
+            'Master Sheet PDF file exported.'
+        );
+
         $pdf = Pdf::loadView('exports.master-sheets', [
             'masterSheets' => $masterSheets,
         ])->setPaper('a4', 'landscape');
@@ -208,6 +236,12 @@ class MasterSheetController extends Controller
             $request->file('file')
         );
 
+        ActivityLogger::log(
+            'Master Sheet',
+            'excel_imported',
+            'Master Sheet Excel file imported.'
+        );
+
         return redirect()
             ->route('master-sheets.index')
             ->with('success', 'Excel file imported successfully. Duplicate DF IDs were skipped.');
@@ -218,6 +252,12 @@ class MasterSheetController extends Controller
         $pdf = Pdf::loadView('exports.master-sheet-single', [
             'masterSheet' => $masterSheet,
         ])->setPaper('a4', 'portrait');
+
+        ActivityLogger::log(
+            'Master Sheet',
+            'single_pdf_downloaded',
+            "Master Sheet PDF downloaded: {$masterSheet->df_id}"
+        );
 
         return $pdf->download(
             'master-sheet-' . $masterSheet->df_id . '.pdf'

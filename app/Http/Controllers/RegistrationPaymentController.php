@@ -12,7 +12,7 @@ use App\Imports\RegistrationPaymentImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Validation\Rule;
-
+use App\Services\ActivityLogger;
 
 class RegistrationPaymentController extends Controller
 {
@@ -85,7 +85,13 @@ class RegistrationPaymentController extends Controller
             'entry_date' => ['required', 'date'],
         ]);
 
-        RegistrationPayment::create($validated);
+        $registrationPayment = RegistrationPayment::create($validated);
+
+        ActivityLogger::log(
+            'Registration & Payment',
+            'created',
+            "Registration & Payment created: {$registrationPayment->client_id} - {$registrationPayment->client_name}"
+        );
 
         return redirect()
             ->route('registration-payments.index')
@@ -142,6 +148,12 @@ class RegistrationPaymentController extends Controller
 
         $registrationPayment->update($validated);
 
+        ActivityLogger::log(
+            'Registration & Payment',
+            'updated',
+            "Registration & Payment updated: {$registrationPayment->client_id} - {$registrationPayment->client_name}"
+        );
+
         return redirect()
             ->route('registration-payments.index')
             ->with('success', 'Registration & Payment record updated successfully.');
@@ -154,6 +166,12 @@ class RegistrationPaymentController extends Controller
 
         $registrationPayment->delete();
 
+        ActivityLogger::log(
+            'Registration & Payment',
+            'deleted',
+            "Registration & Payment deleted: {$registrationPayment->client_id}"
+        );
+
         return redirect()
             ->route('registration-payments.index')
             ->with('success', 'Registration & Payment record deleted successfully.');
@@ -164,6 +182,11 @@ class RegistrationPaymentController extends Controller
     {
         $this->authorizeManage();
 
+        ActivityLogger::log(
+            'Registration & Payment',
+            'excel_exported',
+            'Registration & Payment Excel file exported.'
+        );
         return Excel::download(
             new RegistrationPaymentExport(),
             'registration-payments.xlsx'
@@ -189,6 +212,11 @@ class RegistrationPaymentController extends Controller
             $request->file('file')
         );
 
+        ActivityLogger::log(
+            'Registration & Payment',
+            'excel_imported',
+            'Registration & Payment Excel file imported.'
+        );
         return redirect()
             ->route('registration-payments.index')
             ->with('success', 'Excel file imported successfully.');
@@ -199,6 +227,12 @@ class RegistrationPaymentController extends Controller
         $pdf = Pdf::loadView('exports.registration-payment-single', [
             'registrationPayment' => $registrationPayment,
         ])->setPaper('a4', 'portrait');
+
+        ActivityLogger::log(
+            'Registration & Payment',
+            'pdf_downloaded',
+            "Registration & Payment PDF downloaded: {$registrationPayment->client_id}"
+        );
 
         return $pdf->download(
             'registration-payment-' . $registrationPayment->client_id . '.pdf'

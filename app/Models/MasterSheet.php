@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MasterSheet extends Model
 {
@@ -18,4 +19,9 @@ class MasterSheet extends Model
         'client_phone',
         'status',
     ];
+
+    public function accessInfo(): HasOne
+    {
+        return $this->hasOne(AccessInfo::class);
+    }
 }

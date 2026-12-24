@@ -4,11 +4,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MasterSheetController;
 use App\Http\Controllers\RegistrationPaymentController;
+use App\Http\Controllers\AccessInfoController;
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\DashboardController;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
     // Super Admin & Developer: View Users
     Route::middleware('role:Super Admin|Developer')->group(function () {
@@ -68,6 +72,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'registration-payments',
         RegistrationPaymentController::class
     );
+
+    // Access Info Management
+    Route::get(
+        '/access-info/{accessInfo}/passwords',
+        [AccessInfoController::class, 'revealPasswords']
+    )->name('access-info.passwords');
+
+    // Download PDF for a specific Access Info
+    Route::get(
+        '/access-info/{accessInfo}/pdf',
+        [AccessInfoController::class, 'downloadPdf']
+    )->name('access-info.pdf');
+
+    // Access Info Management
+    Route::resource('access-info', AccessInfoController::class);
+
+    // Activity Log Management
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->name('activity-logs.index');
 });
 
 require __DIR__ . '/settings.php';

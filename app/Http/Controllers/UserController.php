@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Services\ActivityLogger;
 
 class UserController extends Controller
 {
@@ -52,6 +53,12 @@ class UserController extends Controller
 
         $user->assignRole($validated['role']);
 
+        ActivityLogger::log(
+            'User Management',
+            'created',
+            "New {$validated['role']} account created: {$user->name} ({$user->email})"
+        );
+
         return back()->with('success', 'Account created successfully.');
     }
 
@@ -65,6 +72,12 @@ class UserController extends Controller
         abort_unless(
             $user->hasRole(['Developer', 'Executive']),
             403
+        );
+
+        ActivityLogger::log(
+            'User Management',
+            'deleted',
+            "User account deleted: {$user->name} ({$user->email})"
         );
 
         $user->delete();
