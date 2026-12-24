@@ -1,9 +1,22 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, FileSpreadsheet, Users, KeyRound, ReceiptText, Activity } from 'lucide-react';
+
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Activity,
+    BookOpen,
+    FileSpreadsheet,
+    FolderGit2,
+    KeyRound,
+    LayoutGrid,
+    ReceiptText,
+    Trash2,
+    Users,
+} from 'lucide-react';
+
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+
 import {
     Sidebar,
     SidebarContent,
@@ -13,6 +26,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -63,6 +77,29 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{
+        auth: {
+            roles: string[];
+        };
+    }>().props;
+
+    const canAccessTrash = auth.roles.some((role) =>
+        ['Super Admin', 'Developer'].includes(role),
+    );
+
+    const navItems: NavItem[] = [
+        ...mainNavItems,
+        ...(canAccessTrash
+            ? [
+                {
+                    title: 'Trash',
+                    href: '/trash',
+                    icon: Trash2,
+                },
+            ]
+            : []),
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -78,11 +115,14 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter
+                    items={footerNavItems}
+                    className="mt-auto"
+                />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

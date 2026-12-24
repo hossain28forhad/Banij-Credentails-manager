@@ -7,6 +7,7 @@ use App\Http\Controllers\RegistrationPaymentController;
 use App\Http\Controllers\AccessInfoController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TrashController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -91,6 +92,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Activity Log Management
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
         ->name('activity-logs.index');
+
+    // Trash Management: Super Admin & Developer only
+    Route::middleware('role:Super Admin|Developer')->group(function () {
+        Route::get('/trash', [TrashController::class, 'index'])
+            ->name('trash.index');
+
+        Route::post('/trash/{module}/{id}/restore', [TrashController::class, 'restore'])
+            ->name('trash.restore');
+
+        Route::delete('/trash/{module}/{id}', [TrashController::class, 'forceDelete'])
+            ->name('trash.force-delete');
+    });
 });
 
 require __DIR__ . '/settings.php';

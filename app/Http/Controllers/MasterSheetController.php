@@ -135,7 +135,7 @@ class MasterSheetController extends Controller
             'client_phone' => ['nullable', 'string', 'max:30'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
         ]);
-
+        $masterSheet->update($validated);
         ActivityLogger::log(
             'Master Sheet',
             'updated',
