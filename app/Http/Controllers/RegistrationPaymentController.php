@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Exports\RegistrationPaymentExport;
+use App\Imports\RegistrationPaymentImport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Validation\Rule;
+
 
 class RegistrationPaymentController extends Controller
 {
@@ -59,7 +65,12 @@ class RegistrationPaymentController extends Controller
         $this->authorizeManage();
 
         $validated = $request->validate([
-            'client_id' => ['required', 'string', 'max:255'],
+            'client_id' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('registration_payments', 'client_id'),
+            ],
             'client_name' => ['required', 'string', 'max:255'],
             'month' => ['required', 'string', 'max:100'],
             'joining_date' => ['required', 'date'],
@@ -108,7 +119,13 @@ class RegistrationPaymentController extends Controller
         $this->authorizeManage();
 
         $validated = $request->validate([
-            'client_id' => ['required', 'string', 'max:255'],
+            'client_id' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('registration_payments', 'client_id')
+                    ->ignore($registrationPayment->id),
+            ],
             'client_name' => ['required', 'string', 'max:255'],
             'month' => ['required', 'string', 'max:100'],
             'joining_date' => ['required', 'date'],
@@ -140,5 +157,51 @@ class RegistrationPaymentController extends Controller
         return redirect()
             ->route('registration-payments.index')
             ->with('success', 'Registration & Payment record deleted successfully.');
+    }
+
+
+    public function exportExcel()
+    {
+        $this->authorizeManage();
+
+        return Excel::download(
+            new RegistrationPaymentExport(),
+            'registration-payments.xlsx'
+        );
+    }
+
+    // Import Excel file for Registration & Payment records
+    public function importExcel(Request $request): RedirectResponse
+    {
+        $this->authorizeManage();
+
+        $request->validate([
+            'file' => [
+                'required',
+                'file',
+                'mimes:xlsx,xls,csv',
+                'max:10240',
+            ],
+        ]);
+
+        Excel::import(
+            new RegistrationPaymentImport(),
+            $request->file('file')
+        );
+
+        return redirect()
+            ->route('registration-payments.index')
+            ->with('success', 'Excel file imported successfully.');
+    }
+    // Download PDF for a single Registration & Payment record
+    public function downloadPdf(RegistrationPayment $registrationPayment)
+    {
+        $pdf = Pdf::loadView('exports.registration-payment-single', [
+            'registrationPayment' => $registrationPayment,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download(
+            'registration-payment-' . $registrationPayment->client_id . '.pdf'
+        );
     }
 }

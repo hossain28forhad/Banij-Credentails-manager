@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, Trash2, ArrowLeft } from 'lucide-react';
+import { Pencil, Trash2, ArrowLeft, Download } from 'lucide-react';
 
 interface RegistrationPayment {
     id: number;
@@ -75,6 +75,14 @@ export default function ShowRegistrationPayment({
                             Back
                         </Link>
 
+                        <a
+                            href={`/registration-payments/${registrationPayment.id}/download`}
+                            className="inline-flex items-center gap-2 rounded-lg border border-input px-4 py-2 text-sm font-medium hover:bg-muted"
+                        >
+                            <Download className="h-4 w-4" />
+                            Download PDF
+                        </a>
+
                         {canManage && (
                             <>
                                 <Link
@@ -117,7 +125,7 @@ export default function ShowRegistrationPayment({
                                 <p className="mb-2 text-sm text-muted-foreground">
                                     {item.label}
                                 </p>
-                                <p className="text-sm font-semibold break-words">
+                                <p className="break-words text-sm font-semibold">
                                     {item.value}
                                 </p>
                             </div>

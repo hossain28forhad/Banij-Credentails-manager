@@ -1,6 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Search, Plus, Eye, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Search, Plus, Eye, Pencil, Trash2, Upload, Download } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 
 interface RegistrationPayment {
     id: number;
@@ -40,7 +40,18 @@ export default function RegistrationPaymentsIndex({
 }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
 
-    const handleSearch = (e: React.FormEvent) => {
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        reset,
+    } = useForm<{ file: File | null }>({
+        file: null,
+    });
+
+    const handleSearch = (e: FormEvent) => {
         e.preventDefault();
 
         router.get(
@@ -48,6 +59,15 @@ export default function RegistrationPaymentsIndex({
             { search },
             { preserveState: true, replace: true },
         );
+    };
+
+    const handleImport = (e: FormEvent) => {
+        e.preventDefault();
+
+        post('/registration-payments/import-excel', {
+            forceFormData: true,
+            onSuccess: () => reset(),
+        });
     };
 
     const handleDelete = (id: number) => {
@@ -72,15 +92,60 @@ export default function RegistrationPaymentsIndex({
                     </div>
 
                     {canManage && (
-                        <Link
-                            href="/registration-payments/create"
-                            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-                        >
-                            <Plus className="h-4 w-4" />
-                            Create Registration
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <a
+                                href="/registration-payments/export-excel"
+                                className="inline-flex items-center gap-2 rounded-lg border border-input px-4 py-2 text-sm font-medium hover:bg-muted"
+                            >
+                                <Download className="h-4 w-4" />
+                                Export Excel
+                            </a>
+
+                            <Link
+                                href="/registration-payments/create"
+                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                            >
+                                <Plus className="h-4 w-4" />
+                                Create Registration
+                            </Link>
+                        </div>
                     )}
                 </div>
+
+                {canManage && (
+                    <form
+                        onSubmit={handleImport}
+                        className="flex flex-col gap-3 rounded-xl border border-sidebar-border/70 p-4 sm:flex-row sm:items-end"
+                    >
+                        <div className="flex-1">
+                            <label className="mb-2 block text-sm font-medium">
+                                Import Excel File
+                            </label>
+                            <input
+                                type="file"
+                                accept=".xlsx,.xls,.csv"
+                                onChange={(e) =>
+                                    setData('file', e.target.files?.[0] ?? null)
+                                }
+                                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                            />
+                            {errors.file && (
+                                <p className="mt-1 text-sm text-red-500">
+                                    {errors.file}
+                                </p>
+                            )}
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={!data.file || processing}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                        >
+                            <Upload className="h-4 w-4" />
+                            {processing ? 'Importing...' : 'Import Excel'}
+                        </button>
+                    </form>
+                )}
 
                 <form onSubmit={handleSearch} className="flex gap-2">
                     <div className="relative w-full max-w-md">
@@ -114,49 +179,24 @@ export default function RegistrationPaymentsIndex({
                     <table className="w-full text-sm">
                         <thead className="bg-muted/50">
                             <tr>
-                                <th className="px-4 py-3 text-left font-medium">
-                                    Client ID
-                                </th>
-                                <th className="px-4 py-3 text-left font-medium">
-                                    Client Name
-                                </th>
-                                <th className="px-4 py-3 text-left font-medium">
-                                    Month
-                                </th>
-                                <th className="px-4 py-3 text-left font-medium">
-                                    Joining Date
-                                </th>
-                                <th className="px-4 py-3 text-left font-medium">
-                                    Brand Name
-                                </th>
-                                <th className="px-4 py-3 text-right font-medium">
-                                    Actions
-                                </th>
+                                <th className="px-4 py-3 text-left font-medium">Client ID</th>
+                                <th className="px-4 py-3 text-left font-medium">Client Name</th>
+                                <th className="px-4 py-3 text-left font-medium">Month</th>
+                                <th className="px-4 py-3 text-left font-medium">Joining Date</th>
+                                <th className="px-4 py-3 text-left font-medium">Brand Name</th>
+                                <th className="px-4 py-3 text-right font-medium">Actions</th>
                             </tr>
                         </thead>
 
                         <tbody className="divide-y divide-sidebar-border/70">
                             {registrationPayments.data.length > 0 ? (
                                 registrationPayments.data.map((item) => (
-                                    <tr
-                                        key={item.id}
-                                        className="hover:bg-muted/30"
-                                    >
-                                        <td className="px-4 py-3">
-                                            {item.client_id}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {item.client_name}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {item.month}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {item.joining_date}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {item.brand_name}
-                                        </td>
+                                    <tr key={item.id} className="hover:bg-muted/30">
+                                        <td className="px-4 py-3">{item.client_id}</td>
+                                        <td className="px-4 py-3">{item.client_name}</td>
+                                        <td className="px-4 py-3">{item.month}</td>
+                                        <td className="px-4 py-3">{item.joining_date}</td>
+                                        <td className="px-4 py-3">{item.brand_name}</td>
                                         <td className="px-4 py-3">
                                             <div className="flex justify-end gap-2">
                                                 <Link
@@ -192,10 +232,7 @@ export default function RegistrationPaymentsIndex({
                                 ))
                             ) : (
                                 <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="px-4 py-10 text-center text-muted-foreground"
-                                    >
+                                    <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
                                         No registration records found.
                                     </td>
                                 </tr>
@@ -224,11 +261,10 @@ export default function RegistrationPaymentsIndex({
                                 dangerouslySetInnerHTML={{
                                     __html: link.label,
                                 }}
-                                className={`rounded-md border px-3 py-1.5 text-sm ${
-                                    link.active
+                                className={`rounded-md border px-3 py-1.5 text-sm ${link.active
                                         ? 'border-primary bg-primary text-primary-foreground'
                                         : 'border-input hover:bg-muted'
-                                } disabled:opacity-40`}
+                                    } disabled:opacity-40`}
                             />
                         ))}
                     </div>

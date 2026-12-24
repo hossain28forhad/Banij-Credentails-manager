@@ -48,6 +48,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('master-sheets', MasterSheetController::class);
 
     // Registration Payment Management
+    Route::get(
+        '/registration-payments/export-excel',
+        [RegistrationPaymentController::class, 'exportExcel']
+    )->name('registration-payments.export-excel');
+
+    Route::post(
+        '/registration-payments/import-excel',
+        [RegistrationPaymentController::class, 'importExcel']
+    )->name('registration-payments.import-excel');
+
+    Route::get(
+        '/registration-payments/{registration_payment}/download',
+        [RegistrationPaymentController::class, 'downloadPdf']
+    )->name('registration-payments.download');
+
+    // Registration Payment Management
     Route::resource(
         'registration-payments',
         RegistrationPaymentController::class

@@ -28,9 +28,9 @@ class RegistrationPayment extends Model
     protected function casts(): array
     {
         return [
-            'joining_date' => 'date',
-            'expiry_date' => 'date',
-            'entry_date' => 'date',
+            'joining_date' => 'date:Y-m-d',
+            'expiry_date' => 'date:Y-m-d',
+            'entry_date' => 'date:Y-m-d',
             'domain_cost' => 'decimal:2',
             'hosting_cost' => 'decimal:2',
             'total_amount' => 'decimal:2',
