@@ -209,8 +209,8 @@ export default function Show({ accessInfo, canManage }: Props) {
                     <div className="grid gap-5 md:grid-cols-2">
                         {detail('Website URL', accessInfo.website_url)}
                         {detail('Banij Login URL', accessInfo.banij_login_url)}
-                        {detail('Login Email', accessInfo.email)}
-                        {passwordField('Login Password', 'password')}
+                        {detail('Banij Login Email', accessInfo.email)}
+                        {passwordField('Banij Login Password', 'password')}
                     </div>
                 </div>
             </div>
