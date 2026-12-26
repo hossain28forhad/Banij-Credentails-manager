@@ -16,31 +16,27 @@ export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
     const [code, setCode] = useState<string>('');
 
-    const authConfigContent = useMemo<{
-        title: string;
-        description: string;
-        toggleText: string;
-    }>(() => {
+    const authConfigContent = useMemo(() => {
         if (showRecoveryInput) {
             return {
                 title: 'Recovery code',
                 description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                    'Enter one of your saved recovery codes to securely access your account.',
+                toggleText: 'Use an authentication code instead',
             };
         }
 
         return {
-            title: 'Authentication code',
+            title: 'Two-factor verification',
             description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+                'Open your authenticator app and enter the 6-digit verification code.',
+            toggleText: 'Use a recovery code instead',
         };
     }, [showRecoveryInput]);
 
     setLayoutProps({
-        title: authConfigContent.title,
-        description: authConfigContent.description,
+        title: '',
+        description: '',
     });
 
     const toggleRecoveryMode = (clearErrors: () => void): void => {
@@ -51,38 +47,86 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title="Two-factor verification" />
 
-            <div className="space-y-6">
+            <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-xl shadow-orange-100/50 sm:p-8">
+                <div className="mb-7 flex flex-col items-center text-center">
+                    <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+                        {showRecoveryInput ? (
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="size-8"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.5 7.5 9.5 4.3-2 7.5-5 7.5-9.5V6L12 3Z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                        ) : (
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="size-8"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <rect x="5" y="3" width="14" height="18" rx="2" />
+                                <path d="M9 7h6M9 11h6M9 15h2" />
+                            </svg>
+                        )}
+                    </div>
+
+                    <h1 className="text-xl font-bold tracking-tight text-slate-900">
+                        {authConfigContent.title}
+                    </h1>
+
+                    <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
+                        {authConfigContent.description}
+                    </p>
+                </div>
+
                 <Form
                     {...store.form()}
-                    className="space-y-4"
+                    className="space-y-5"
                     resetOnError
                     resetOnSuccess={!showRecoveryInput}
                 >
                     {({ errors, processing, clearErrors }) => (
                         <>
                             {showRecoveryInput ? (
-                                <>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-slate-700">
+                                        Recovery code
+                                    </label>
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
-                                        autoFocus={showRecoveryInput}
+                                        placeholder="Enter your recovery code"
+                                        autoFocus
                                         required
+                                        className="h-12 border-slate-200 focus-visible:border-orange-500 focus-visible:ring-orange-500/20"
                                     />
-                                    <InputError
-                                        message={errors.recovery_code}
-                                    />
-                                </>
+                                    <InputError message={errors.recovery_code} />
+                                </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                                    <div className="flex w-full items-center justify-center">
+                                <div className="space-y-3">
+                                    <label className="block text-center text-sm font-medium text-slate-700">
+                                        Verification code
+                                    </label>
+
+                                    <div className="flex justify-center">
                                         <InputOTP
                                             name="code"
                                             maxLength={OTP_MAX_LENGTH}
                                             value={code}
-                                            onChange={(value) => setCode(value)}
+                                            onChange={setCode}
                                             disabled={processing}
                                             pattern={REGEXP_ONLY_DIGITS}
                                             autoFocus
@@ -94,29 +138,36 @@ export default function TwoFactorChallenge() {
                                                         <InputOTPSlot
                                                             key={index}
                                                             index={index}
+                                                            className="size-11 border-slate-200 text-lg font-semibold focus-within:border-orange-500 focus-within:ring-orange-500/20"
                                                         />
                                                     ),
                                                 )}
                                             </InputOTPGroup>
                                         </InputOTP>
                                     </div>
+
                                     <InputError message={errors.code} />
                                 </div>
                             )}
 
                             <Button
                                 type="submit"
-                                className="w-full"
+                                className="h-12 w-full bg-orange-600 text-base font-semibold text-white shadow-md shadow-orange-200 transition-all hover:bg-orange-700"
                                 disabled={processing}
                             >
-                                Continue
+                                {processing ? 'Verifying...' : 'Verify & Continue'}
                             </Button>
 
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                            <div className="border-t border-slate-100 pt-4 text-center">
+                                <p className="text-sm text-slate-500">
+                                    {showRecoveryInput
+                                        ? 'Have your authenticator app?'
+                                        : "Can't access your authenticator app?"}
+                                </p>
+
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    className="mt-2 text-sm font-semibold text-orange-600 transition-colors hover:text-orange-700"
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }

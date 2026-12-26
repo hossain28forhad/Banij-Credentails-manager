@@ -1,5 +1,19 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, Pencil, Eye, EyeOff, Download } from 'lucide-react';
+import {
+    ArrowLeft,
+    Pencil,
+    Eye,
+    EyeOff,
+    Download,
+    Globe,
+    Building2,
+    Fingerprint,
+    Server,
+    ShieldCheck,
+    LockKeyhole,
+    Mail,
+    ExternalLink,
+} from 'lucide-react';
 import { useState } from 'react';
 
 interface MasterSheet {
@@ -78,19 +92,38 @@ export default function Show({ accessInfo, canManage }: Props) {
         setVisible((prev) => ({ ...prev, [field]: true }));
     };
 
-    const detail = (label: string, value: string | null) => (
-        <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="break-all font-medium">{value || '-'}</p>
-        </div>
-    );
+    const detail = (
+        label: string,
+        value: string | null | undefined,
+        icon?: React.ElementType,
+    ) => {
+        const Icon = icon;
+
+        return (
+            <div className="min-w-0 rounded-lg border border-sidebar-border/70 bg-background p-4 transition-colors hover:border-orange-300 dark:hover:border-orange-800">
+                <div className="mb-3 flex items-center gap-2">
+                    {Icon && (
+                        <Icon className="h-4 w-4 shrink-0 text-orange-600" />
+                    )}
+                    <p className="text-sm text-muted-foreground">{label}</p>
+                </div>
+
+                <p className="break-all text-sm font-semibold">
+                    {value || '-'}
+                </p>
+            </div>
+        );
+    };
 
     const passwordField = (label: string, field: keyof Passwords) => (
-        <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">{label}</p>
+        <div className="min-w-0 rounded-lg border border-sidebar-border/70 bg-background p-4 transition-colors hover:border-orange-300 dark:hover:border-orange-800">
+            <div className="mb-3 flex items-center gap-2">
+                <LockKeyhole className="h-4 w-4 text-orange-600" />
+                <p className="text-sm text-muted-foreground">{label}</p>
+            </div>
 
-            <div className="flex items-center gap-3">
-                <p className="break-all font-medium">
+            <div className="flex min-w-0 items-center gap-3">
+                <p className="min-w-0 flex-1 break-all text-sm font-semibold">
                     {visible[field]
                         ? passwords?.[field] || '-'
                         : '••••••••••••'}
@@ -100,119 +133,177 @@ export default function Show({ accessInfo, canManage }: Props) {
                     type="button"
                     onClick={() => toggleVisibility(field)}
                     disabled={loading}
-                    className="text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sidebar-border/70 text-muted-foreground transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600 disabled:opacity-50 dark:hover:border-orange-800 dark:hover:bg-orange-950/40"
                     title={visible[field] ? 'Hide password' : 'Show password'}
                 >
                     {visible[field] ? (
-                        <EyeOff size={18} />
+                        <EyeOff className="h-4 w-4" />
                     ) : (
-                        <Eye size={18} />
+                        <Eye className="h-4 w-4" />
                     )}
                 </button>
             </div>
         </div>
     );
 
+    const sections = [
+        {
+            title: 'Master Sheet Information',
+            description: 'Linked client and website information.',
+            icon: Building2,
+            fields: [
+                detail('DF ID', accessInfo.master_sheet?.df_id, Fingerprint),
+                detail('Brand Name', accessInfo.master_sheet?.brand_name, Building2),
+                detail('Website URL', accessInfo.master_sheet?.website_link, Globe),
+            ],
+        },
+        {
+            title: 'Domain Information',
+            description: 'Domain provider and account credentials.',
+            icon: Globe,
+            fields: [
+                detail('Domain URL', accessInfo.domain_url, Globe),
+                detail('Domain Email', accessInfo.domain_email, Mail),
+                passwordField('Domain Password', 'domain_password'),
+            ],
+        },
+        {
+            title: 'Hosting Information',
+            description: 'Hosting account and credentials.',
+            icon: Server,
+            fields: [
+                detail('Hosting Email', accessInfo.hosting_email, Mail),
+                passwordField('Hosting Password', 'hosting_password'),
+            ],
+        },
+        {
+            title: 'Website Login Information',
+            description: 'Website login links and account credentials.',
+            icon: ShieldCheck,
+            fields: [
+                detail('Website URL', accessInfo.website_url, Globe),
+                detail('Banij Login URL', accessInfo.banij_login_url, ExternalLink),
+                detail('Banij Login Email', accessInfo.email, Mail),
+                passwordField('Banij Login Password', 'password'),
+            ],
+        },
+    ];
+
     return (
         <>
             <Head title="View Access Info" />
 
-            <div className="mx-auto max-w-5xl space-y-6 p-6">
+            <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+                {/* Header */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <Link
                             href="/access-info"
-                            className="mb-3 inline-flex items-center gap-2 text-sm text-muted-foreground"
+                            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-orange-600"
                         >
-                            <ArrowLeft size={16} />
+                            <ArrowLeft className="h-4 w-4" />
                             Back to Access Info
                         </Link>
 
-                        <h1 className="text-2xl font-bold">
+                        <div className="mb-2 flex items-center gap-2 text-sm font-medium text-orange-600">
+                            <Fingerprint className="h-4 w-4" />
+                            Website Management
+                        </div>
+
+                        <h1 className="text-2xl font-bold tracking-tight">
                             Access Info Details
                         </h1>
+
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            View website access information and credentials.
+                        </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         {canManage && (
                             <Link
                                 href={`/access-info/${accessInfo.id}/edit`}
-                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground"
+                                className="inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-700"
                             >
-                                <Pencil size={16} />
+                                <Pencil className="h-4 w-4" />
                                 Edit
                             </Link>
                         )}
 
                         <a
                             href={`/access-info/${accessInfo.id}/pdf`}
-                            className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted"
+                            className="inline-flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2.5 text-sm font-medium text-orange-700 transition-colors hover:bg-orange-100 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-400 dark:hover:bg-orange-950"
                         >
-                            <Download size={16} />
+                            <Download className="h-4 w-4" />
                             Download PDF
                         </a>
                     </div>
                 </div>
 
+                {/* Client Summary */}
+                <div className="overflow-hidden rounded-xl border border-orange-200 bg-gradient-to-r from-orange-50 to-white dark:border-orange-900/60 dark:from-orange-950/30 dark:to-background">
+                    <div className="flex items-center gap-4 p-5">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-900/50 dark:text-orange-400">
+                            <Building2 className="h-6 w-6" />
+                        </div>
+
+                        <div className="min-w-0">
+                            <h2 className="text-lg font-bold">
+                                {accessInfo.master_sheet?.brand_name || 'Access Information'}
+                            </h2>
+                            <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                                <Fingerprint className="h-4 w-4" />
+                                DF ID: {accessInfo.master_sheet?.df_id || '-'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Error */}
                 {error && (
-                    <div className="rounded-lg border border-destructive p-3 text-sm text-destructive">
+                    <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
                         {error}
                     </div>
                 )}
 
+                {/* Loading */}
                 {loading && (
-                    <p className="text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-700 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-400">
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-orange-600 border-t-transparent" />
                         Loading password...
-                    </p>
+                    </div>
                 )}
 
-                <div className="rounded-xl border p-6">
-                    <h2 className="mb-5 text-lg font-semibold">
-                        Master Sheet Information
-                    </h2>
+                {/* Detail Sections */}
+                {sections.map((section) => {
+                    const SectionIcon = section.icon;
 
-                    <div className="grid gap-5 md:grid-cols-3">
-                        {detail('DF ID', accessInfo.master_sheet?.df_id)}
-                        {detail('Brand Name', accessInfo.master_sheet?.brand_name)}
-                        {detail('Website URL', accessInfo.master_sheet?.website_link)}
-                    </div>
-                </div>
+                    return (
+                        <div
+                            key={section.title}
+                            className="overflow-hidden rounded-xl border border-sidebar-border/70 bg-card shadow-sm"
+                        >
+                            <div className="flex items-center gap-3 border-b border-sidebar-border/70 px-5 py-4">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400">
+                                    <SectionIcon className="h-5 w-5" />
+                                </div>
 
-                <div className="rounded-xl border p-6">
-                    <h2 className="mb-5 text-lg font-semibold">
-                        Domain Information
-                    </h2>
+                                <div>
+                                    <h2 className="font-semibold">
+                                        {section.title}
+                                    </h2>
+                                    <p className="text-sm text-muted-foreground">
+                                        {section.description}
+                                    </p>
+                                </div>
+                            </div>
 
-                    <div className="grid gap-5 md:grid-cols-2">
-                        {detail('Domain URL', accessInfo.domain_url)}
-                        {detail('Domain Email', accessInfo.domain_email)}
-                        {passwordField('Domain Password', 'domain_password')}
-                    </div>
-                </div>
-
-                <div className="rounded-xl border p-6">
-                    <h2 className="mb-5 text-lg font-semibold">
-                        Hosting Information
-                    </h2>
-
-                    <div className="grid gap-5 md:grid-cols-2">
-                        {detail('Hosting Email', accessInfo.hosting_email)}
-                        {passwordField('Hosting Password', 'hosting_password')}
-                    </div>
-                </div>
-
-                <div className="rounded-xl border p-6">
-                    <h2 className="mb-5 text-lg font-semibold">
-                        Website Login Information
-                    </h2>
-
-                    <div className="grid gap-5 md:grid-cols-2">
-                        {detail('Website URL', accessInfo.website_url)}
-                        {detail('Banij Login URL', accessInfo.banij_login_url)}
-                        {detail('Banij Login Email', accessInfo.email)}
-                        {passwordField('Banij Login Password', 'password')}
-                    </div>
-                </div>
+                            <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                                {section.fields}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
         </>
     );
