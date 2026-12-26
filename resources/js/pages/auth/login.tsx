@@ -72,7 +72,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         tabIndex={1}
                                         autoComplete="email"
                                         placeholder="email@example.com"
-                                        className="h-12 rounded-xl border-slate-200 bg-white focus-visible:border-[#f36b0a] focus-visible:ring-[#f36b0a]/20"
+                                        className="h-12 rounded-xl text-black border-slate-200 bg-white focus-visible:border-[#f36b0a] focus-visible:ring-[#f36b0a]/20"
                                     />
 
                                     <InputError message={errors.email} />
@@ -105,7 +105,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         tabIndex={2}
                                         autoComplete="current-password"
                                         placeholder="Enter your password"
-                                        className="h-12 rounded-xl border-slate-200 bg-white focus-visible:border-[#f36b0a] focus-visible:ring-[#f36b0a]/20"
+                                        className="h-12 rounded-xl text-black border-slate-200 bg-white focus-visible:border-[#f36b0a] focus-visible:ring-[#f36b0a]/20"
                                     />
 
                                     <InputError message={errors.password} />
